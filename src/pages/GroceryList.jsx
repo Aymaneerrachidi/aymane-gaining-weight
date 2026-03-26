@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { generateGroceryList } from '../services/openai'
 import { ShoppingCart, RefreshCw, Check, AlertCircle, Printer } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 export default function GroceryList() {
   const { profile } = useApp()
+  const isMobile = useIsMobile()
   const [list, setList] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -30,7 +32,7 @@ export default function GroceryList() {
   const checkedCount = Object.values(checked).filter(Boolean).length
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 860, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 860, margin: '0 auto' }}>
       <PageHeader icon={<ShoppingCart size={22} color="#FF6B2B" />} title="GROCERY LIST" subtitle="7-day shopping list optimized for your calorie target and budget" />
 
       {/* Generate */}
@@ -66,7 +68,7 @@ export default function GroceryList() {
       {list && !loading && (
         <div>
           {/* Summary bar */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 14, marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 14, marginBottom: 20 }}>
             {[
               { label: 'Estimated Cost', val: `${list.totalEstimatedCost} MAD`, color: '#3DFFA0' },
               { label: 'Total Items', val: `${totalItems} items`, color: '#FF6B2B' },

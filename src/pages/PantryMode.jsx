@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { generateMealsFromPantry } from '../services/openai'
 import { ShoppingBasket, X, Plus, ChefHat, AlertCircle } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 const SUGGESTIONS = ['eggs', 'bread', 'olive oil', 'rice', 'chicken', 'pasta', 'lentils', 'tuna',
   'bananas', 'peanut butter', 'whole milk', 'dates', 'chickpeas', 'potatoes',
@@ -9,6 +10,7 @@ const SUGGESTIONS = ['eggs', 'bread', 'olive oil', 'rice', 'chicken', 'pasta', '
 
 export default function PantryMode() {
   const { profile, logCalories } = useApp()
+  const isMobile = useIsMobile()
   const [input, setInput] = useState('')
   const [items, setItems] = useState([])
   const [meals, setMeals] = useState(null)
@@ -36,7 +38,7 @@ export default function PantryMode() {
   const filtered = SUGGESTIONS.filter(s => s.includes(input.toLowerCase()) && !items.includes(s) && input.length > 0)
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 860, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 860, margin: '0 auto' }}>
       <PageHeader icon={<ShoppingBasket size={22} color="#FF6B2B" />} title="PANTRY MODE" subtitle="Tell me what you have at home — I'll build high-calorie meals from it" />
 
       {/* Input */}
@@ -143,7 +145,7 @@ export default function PantryMode() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16, marginBottom: 16 }}>
                 <div>
                   <p style={labelStyle}>Ingredients</p>
                   {meal.ingredients?.map((ing, j) => (

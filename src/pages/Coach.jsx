@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useApp } from '../context/AppContext'
 import { chatWithCoach } from '../services/openai'
 import { MessageCircle, Send, Trash2, Zap } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 const QUICK_PROMPTS = [
   "I'm not hungry today",
@@ -16,6 +17,7 @@ const QUICK_PROMPTS = [
 
 export default function Coach() {
   const { profile } = useApp()
+  const isMobile = useIsMobile()
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -61,7 +63,7 @@ export default function Coach() {
   }
 
   return (
-    <div className="page-enter" style={{ height: 'calc(100vh - 0px)', display: 'flex', flexDirection: 'column', padding: '28px 32px 0', maxWidth: 860, margin: '0 auto', width: '100%' }}>
+    <div className="page-enter" style={{ height: isMobile ? 'calc(100vh - 80px)' : '100vh', display: 'flex', flexDirection: 'column', padding: isMobile ? '16px 16px 0' : '28px 32px 0', maxWidth: 860, margin: '0 auto', width: '100%' }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexShrink: 0 }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
@@ -141,7 +143,7 @@ export default function Coach() {
       </div>
 
       {/* Input */}
-      <div style={{ flexShrink: 0, padding: '16px 0 24px', borderTop: '1px solid #1A2540' }}>
+      <div style={{ flexShrink: 0, padding: isMobile ? '12px 0 16px' : '16px 0 24px', borderTop: '1px solid #1A2540' }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
           <textarea
             ref={textareaRef}

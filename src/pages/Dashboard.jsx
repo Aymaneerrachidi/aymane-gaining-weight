@@ -3,6 +3,7 @@ import CalorieRing from '../components/CalorieRing'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts'
 import { TrendingUp, Flame, Target, Droplets, ChevronRight, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 const TIPS = [
   "Eat every 3–4 hours. Set alarms if needed.",
@@ -17,6 +18,7 @@ const TIPS = [
 export default function Dashboard() {
   const { profile, weightLog, todayCalories, setCurrentPage, logCalories } = useApp()
   const [quickKcal, setQuickKcal] = useState('')
+  const isMobile = useIsMobile()
 
   const remaining = profile.targetCalories - todayCalories
   const gain = weightLog.length >= 2
@@ -32,28 +34,29 @@ export default function Dashboard() {
   const bmi = (profile.weight / ((profile.height / 100) ** 2)).toFixed(1)
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 1100, margin: '0 auto' }}>
-      {/* Header */}
-      <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontFamily: 'Bebas Neue', fontSize: 38, color: '#E8F0FF', letterSpacing: 1 }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 1100, margin: '0 auto' }}>
+      <div style={{ marginBottom: isMobile ? 16 : 28 }}>
+        <h1 style={{ fontFamily: 'Bebas Neue', fontSize: isMobile ? 28 : 38, color: '#E8F0FF', letterSpacing: 1 }}>
           Hey {profile.name || 'Athlete'} 👊
         </h1>
-        <p style={{ color: '#4A5880', fontSize: 15 }}>
+        <p style={{ color: '#4A5880', fontSize: isMobile ? 13 : 15 }}>
           {new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' })}
           {remaining > 0
-            ? ` · ${remaining} kcal left to hit your goal`
-            : ' · 🎯 Calorie goal crushed today!'}
+            ? ` · ${remaining} kcal left`
+            : ' · 🎯 Goal crushed!'}
         </p>
       </div>
 
       {/* Top row */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 20, marginBottom: 20 }}>
-        {/* Calorie ring card */}
-        <div className="card" style={{ padding: 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, minWidth: 260 }}>
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: isMobile ? '1fr' : 'auto 1fr',
+        gap: 16,
+        marginBottom: 16,
+      }}>
+        <div className="card" style={{ padding: isMobile ? 20 : 28, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
           <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 18, color: '#4A5880', letterSpacing: 1, alignSelf: 'flex-start' }}>TODAY'S CALORIES</h3>
-          <CalorieRing consumed={todayCalories} target={profile.targetCalories} size={190} />
-
-          {/* Quick log */}
+          <CalorieRing consumed={todayCalories} target={profile.targetCalories} size={isMobile ? 160 : 190} />
           <div style={{ width: '100%', display: 'flex', gap: 8 }}>
             <input
               className="input-field"
@@ -63,10 +66,7 @@ export default function Dashboard() {
               value={quickKcal}
               onChange={e => setQuickKcal(e.target.value)}
               onKeyDown={e => {
-                if (e.key === 'Enter' && quickKcal) {
-                  logCalories(+quickKcal)
-                  setQuickKcal('')
-                }
+                if (e.key === 'Enter' && quickKcal) { logCalories(+quickKcal); setQuickKcal('') }
               }}
             />
             <button
@@ -79,48 +79,23 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Stats grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: '1fr 1fr', gap: 16 }}>
-          <StatCard
-            label="Total Gain"
-            value={`${gain > 0 ? '+' : ''}${gain}`}
-            unit="kg"
-            color="#3DFFA0"
-            sub={`from ${weightLog.length} logs`}
-            icon={<TrendingUp size={18} color="#3DFFA0" />}
-          />
-          <StatCard
-            label="Target"
-            value={profile.targetCalories.toLocaleString()}
-            unit="kcal/day"
-            color="#FF6B2B"
-            sub="with +400 surplus"
-            icon={<Target size={18} color="#FF6B2B" />}
-          />
-          <StatCard
-            label="Current Weight"
-            value={profile.weight}
-            unit="kg"
-            color="#00D9FF"
-            sub={`BMI ${bmi} · Underweight`}
-            icon={<Droplets size={18} color="#00D9FF" />}
-          />
-          <StatCard
-            label="Budget"
-            value={profile.budget}
-            unit="MAD/day"
-            color="#FBBF24"
-            sub="daily food budget"
-            icon={<Flame size={18} color="#FBBF24" />}
-          />
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gridTemplateRows: isMobile ? 'auto' : '1fr 1fr', gap: 12 }}>
+          <StatCard label="Total Gain" value={`${gain > 0 ? '+' : ''}${gain}`} unit="kg" color="#3DFFA0" sub={`from ${weightLog.length} logs`} icon={<TrendingUp size={18} color="#3DFFA0" />} />
+          <StatCard label="Target" value={profile.targetCalories.toLocaleString()} unit="kcal/day" color="#FF6B2B" sub="with +400 surplus" icon={<Target size={18} color="#FF6B2B" />} />
+          <StatCard label="Current Weight" value={profile.weight} unit="kg" color="#00D9FF" sub={`BMI ${bmi}`} icon={<Droplets size={18} color="#00D9FF" />} />
+          <StatCard label="Budget" value={profile.budget} unit="MAD/day" color="#FBBF24" sub="daily food budget" icon={<Flame size={18} color="#FBBF24" />} />
         </div>
       </div>
 
-      {/* Weight chart + tip */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 320px', gap: 20, marginBottom: 20 }}>
-        {/* Chart */}
-        <div className="card" style={{ padding: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      {/* Bottom row */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: isMobile ? '1fr' : '1fr 320px',
+        gap: 16,
+        marginBottom: 16,
+      }}>
+        <div className="card" style={{ padding: isMobile ? 16 : 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <h3 style={{ fontFamily: 'Bebas Neue', fontSize: 18, color: '#4A5880', letterSpacing: 1 }}>WEIGHT TREND</h3>
             <button
               style={{ fontSize: 12, color: '#FF6B2B', background: 'none', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
@@ -130,7 +105,7 @@ export default function Dashboard() {
             </button>
           </div>
           {chartData.length >= 2 ? (
-            <ResponsiveContainer width="100%" height={180}>
+            <ResponsiveContainer width="100%" height={160}>
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="wGrad" x1="0" y1="0" x2="0" y2="1">
@@ -138,54 +113,46 @@ export default function Dashboard() {
                     <stop offset="100%" stopColor="#3DFFA0" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <XAxis dataKey="date" tick={{ fill: '#4A5880', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={{ fill: '#4A5880', fontSize: 11 }} axisLine={false} tickLine={false} width={35} />
-                <Tooltip
-                  contentStyle={{ background: '#0C1220', border: '1px solid #1A2540', borderRadius: 10, color: '#E8F0FF', fontSize: 13 }}
-                  formatter={v => [`${v} kg`, 'Weight']}
-                />
+                <XAxis dataKey="date" tick={{ fill: '#4A5880', fontSize: 10 }} axisLine={false} tickLine={false} />
+                <YAxis domain={['dataMin - 1', 'dataMax + 1']} tick={{ fill: '#4A5880', fontSize: 10 }} axisLine={false} tickLine={false} width={35} />
+                <Tooltip contentStyle={{ background: '#0C1220', border: '1px solid #1A2540', borderRadius: 10, color: '#E8F0FF', fontSize: 13 }} formatter={v => [`${v} kg`, 'Weight']} />
                 <Area type="monotone" dataKey="weight" stroke="#3DFFA0" strokeWidth={2.5} fill="url(#wGrad)" dot={{ fill: '#3DFFA0', r: 3, strokeWidth: 0 }} />
               </AreaChart>
             </ResponsiveContainer>
           ) : (
-            <div style={{ height: 180, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+            <div style={{ height: 160, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
               <p style={{ color: '#4A5880', fontSize: 14 }}>Log your weight to see trends</p>
-              <button className="btn-primary" style={{ padding: '10px 20px', fontSize: 13 }} onClick={() => setCurrentPage('tracker')}>
-                Log Weight
-              </button>
+              <button className="btn-primary" style={{ padding: '10px 20px', fontSize: 13 }} onClick={() => setCurrentPage('tracker')}>Log Weight</button>
             </div>
           )}
         </div>
 
-        {/* Today's tip */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div className="card" style={{ padding: 24, flex: 1, background: 'linear-gradient(135deg, rgba(255,107,43,0.08), rgba(255,59,92,0.04))', borderColor: 'rgba(255,107,43,0.2)' }}>
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'row' : 'column', gap: 12 }}>
+          <div className="card" style={{ padding: 20, flex: 1, background: 'linear-gradient(135deg, rgba(255,107,43,0.08), rgba(255,59,92,0.04))', borderColor: 'rgba(255,107,43,0.2)' }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
               <Flame size={18} color="#FF6B2B" style={{ marginTop: 2, flexShrink: 0 }} />
               <div>
-                <h4 style={{ fontFamily: 'Bebas Neue', fontSize: 16, color: '#FF6B2B', letterSpacing: 1, marginBottom: 8 }}>TODAY'S TIP</h4>
-                <p style={{ fontSize: 14, color: '#E8F0FF', lineHeight: 1.6 }}>{tip}</p>
+                <h4 style={{ fontFamily: 'Bebas Neue', fontSize: 16, color: '#FF6B2B', letterSpacing: 1, marginBottom: 6 }}>TODAY'S TIP</h4>
+                <p style={{ fontSize: 13, color: '#E8F0FF', lineHeight: 1.6 }}>{tip}</p>
               </div>
             </div>
           </div>
 
-          {/* Quick actions */}
-          <div className="card" style={{ padding: 20 }}>
-            <h4 style={{ fontFamily: 'Bebas Neue', fontSize: 16, color: '#4A5880', letterSpacing: 1, marginBottom: 12 }}>QUICK ACCESS</h4>
+          <div className="card" style={{ padding: 16, flex: 1 }}>
+            <h4 style={{ fontFamily: 'Bebas Neue', fontSize: 16, color: '#4A5880', letterSpacing: 1, marginBottom: 10 }}>QUICK ACCESS</h4>
             {[
-              { label: 'Generate Meal Plan', page: 'meals', color: '#FF6B2B' },
-              { label: 'AI Coach Chat', page: 'coach', color: '#00D9FF' },
-              { label: 'Emergency Calories', page: 'emergency', color: '#3DFFA0' },
+              { label: 'Meal Plan', page: 'meals', color: '#FF6B2B' },
+              { label: 'AI Coach', page: 'coach', color: '#00D9FF' },
+              { label: 'Emergency', page: 'emergency', color: '#3DFFA0' },
             ].map(a => (
               <button key={a.page}
                 onClick={() => setCurrentPage(a.page)}
                 style={{
-                  width: '100%', padding: '10px 14px', marginBottom: 8,
+                  width: '100%', padding: '9px 12px', marginBottom: 6,
                   background: 'none', border: `1px solid ${a.color}22`,
                   borderRadius: 10, cursor: 'pointer',
                   display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  color: a.color, fontSize: 13, fontWeight: 600,
-                  transition: 'background 0.2s',
+                  color: a.color, fontSize: 13, fontWeight: 600, transition: 'background 0.2s',
                 }}
                 onMouseEnter={e => e.currentTarget.style.background = `${a.color}11`}
                 onMouseLeave={e => e.currentTarget.style.background = 'none'}
@@ -202,16 +169,16 @@ export default function Dashboard() {
 
 function StatCard({ label, value, unit, color, sub, icon }) {
   return (
-    <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="card" style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span style={{ fontSize: 11, fontWeight: 600, color: '#4A5880', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</span>
+        <span style={{ fontSize: 10, fontWeight: 600, color: '#4A5880', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{label}</span>
         {icon}
       </div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-        <span className="stat-num" style={{ fontSize: 36, color }}>{value}</span>
-        <span style={{ fontSize: 13, color: '#4A5880', fontWeight: 500 }}>{unit}</span>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+        <span className="stat-num" style={{ fontSize: 28, color }}>{value}</span>
+        <span style={{ fontSize: 12, color: '#4A5880', fontWeight: 500 }}>{unit}</span>
       </div>
-      <span style={{ fontSize: 12, color: '#4A5880' }}>{sub}</span>
+      <span style={{ fontSize: 11, color: '#4A5880' }}>{sub}</span>
     </div>
   )
 }

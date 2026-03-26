@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { getEmergencyMeals } from '../services/openai'
 import { Zap, RefreshCw, Plus, AlertCircle, Flame } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 export default function Emergency() {
   const { profile, logCalories } = useApp()
+  const isMobile = useIsMobile()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -28,7 +30,7 @@ export default function Emergency() {
   }
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 900, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 900, margin: '0 auto' }}>
       {/* Header with pulse effect */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 24 }}>
         <div style={{
@@ -159,7 +161,7 @@ export default function Emergency() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 14, marginBottom: 14 }}>
                     <div>
                       <p style={{ fontSize: 11, color: '#4A5880', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 8 }}>Ingredients</p>
                       {meal.ingredients?.map((ing, j) => (

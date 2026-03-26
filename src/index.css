@@ -232,3 +232,43 @@ html, body, #root {
 .meal-lunch     { border-left: 3px solid #34D399; }
 .meal-snack     { border-left: 3px solid var(--cyan); }
 .meal-dinner    { border-left: 3px solid var(--orange); }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.more-panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 8, 12, 0.75);
+  z-index: 49;
+  backdrop-filter: blur(4px);
+}
+
+.more-panel {
+  position: fixed;
+  bottom: 68px;
+  left: 0;
+  right: 0;
+  z-index: 49;
+  background: rgba(12, 18, 32, 0.98);
+  border: 1px solid #1A2540;
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  padding: 20px 16px;
+  animation: slideUpPanel 0.25s ease;
+}
+
+@keyframes slideUpPanel {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}

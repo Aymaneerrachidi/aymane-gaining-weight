@@ -2,9 +2,11 @@ import { useState, useRef } from 'react'
 import { useApp } from '../context/AppContext'
 import { analyzeImageCalories } from '../services/openai'
 import { Camera, Upload, X, Plus, AlertCircle } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 export default function ImageCalories() {
   const { profile, logCalories } = useApp()
+  const isMobile = useIsMobile()
   const [image, setImage] = useState(null)
   const [preview, setPreview] = useState(null)
   const [result, setResult] = useState(null)
@@ -47,7 +49,7 @@ export default function ImageCalories() {
   const confColor = { low: '#FBBF24', medium: '#00D9FF', high: '#3DFFA0' }
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 800, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 800, margin: '0 auto' }}>
       <PageHeader icon={<Camera size={22} color="#FF6B2B" />} title="PHOTO CALORIES" subtitle="Snap a photo of your meal — AI estimates the calories instantly" />
 
       {/* Upload zone */}
@@ -111,7 +113,11 @@ export default function ImageCalories() {
             padding: 24,
             background: 'linear-gradient(135deg, rgba(255,107,43,0.08), rgba(255,59,92,0.04))',
             borderColor: 'rgba(255,107,43,0.25)',
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            justifyContent: 'space-between',
+            alignItems: isMobile ? 'flex-start' : 'center',
+            gap: isMobile ? 16 : 0,
           }}>
             <div>
               <p style={{ fontSize: 12, color: '#4A5880', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 6 }}>Total Calories Detected</p>

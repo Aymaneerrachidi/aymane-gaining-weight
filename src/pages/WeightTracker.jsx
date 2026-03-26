@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, ReferenceLine } from 'recharts'
 import { TrendingUp, Plus, Trash2, Target } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 export default function WeightTracker() {
   const { profile, weightLog, logWeight } = useApp()
   const [inputWeight, setInputWeight] = useState('')
   const [logged, setLogged] = useState(false)
+  const isMobile = useIsMobile()
 
   const handleLog = () => {
     const w = parseFloat(inputWeight)
@@ -32,12 +34,12 @@ export default function WeightTracker() {
   const progress = Math.min(((latestWeight - firstWeight) / (goalWeight - firstWeight)) * 100, 100)
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 900, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 900, margin: '0 auto' }}>
       <PageHeader icon={<TrendingUp size={22} color="#FF6B2B" />} title="WEIGHT TRACKER" subtitle="Log daily weight to track your gain progress" />
 
       {/* Log input */}
       <div className="card" style={{ padding: 24, marginBottom: 20 }}>
-        <div style={{ display: 'flex', gap: 14, alignItems: 'flex-end' }}>
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 14, alignItems: isMobile ? 'stretch' : 'flex-end' }}>
           <div style={{ flex: 1 }}>
             <label style={labelStyle}>Today's Weight (kg)</label>
             <div style={{ position: 'relative' }}>
@@ -55,7 +57,7 @@ export default function WeightTracker() {
           </div>
           <button
             className="btn-primary"
-            style={{ padding: '13px 28px', fontSize: 14, display: 'flex', alignItems: 'center', gap: 8, height: 54 }}
+            style={{ padding: '13px 28px', fontSize: 14, display: 'flex', alignItems: 'center', gap: 8, height: 54, width: isMobile ? '100%' : 'auto', justifyContent: isMobile ? 'center' : 'flex-start' }}
             onClick={handleLog}
           >
             {logged ? '✓ Logged!' : <><Plus size={16} /> Log Weight</>}
@@ -65,7 +67,7 @@ export default function WeightTracker() {
       </div>
 
       {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 20 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4,1fr)', gap: 14, marginBottom: 20 }}>
         {[
           { label: 'Current', val: `${latestWeight}`, unit: 'kg', color: '#FF6B2B' },
           { label: 'Starting', val: `${firstWeight}`, unit: 'kg', color: '#4A5880' },

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { generateWorkout } from '../services/openai'
 import { Dumbbell, RefreshCw, Clock, Zap, AlertCircle } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 const EQUIPMENT = ['bodyweight', 'dumbbells only', 'full gym', 'resistance bands', 'barbell + rack']
 const FOCUS = ['full body', 'upper body', 'lower body', 'push (chest/shoulders/triceps)', 'pull (back/biceps)', 'legs']
@@ -9,6 +10,7 @@ const DIFF_COLORS = { Beginner: '#3DFFA0', Intermediate: '#FBBF24', Advanced: '#
 
 export default function Workout() {
   const { profile } = useApp()
+  const isMobile = useIsMobile()
   const [workout, setWorkout] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -30,12 +32,12 @@ export default function Workout() {
   const total = workout?.exercises?.length || 0
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 900, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 900, margin: '0 auto' }}>
       <PageHeader icon={<Dumbbell size={22} color="#FF6B2B" />} title="WORKOUT GENERATOR" subtitle="Compound-focused training plan built for hardgainer muscle gain" />
 
       {/* Options */}
       <div className="card" style={{ padding: 24, marginBottom: 20 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3,1fr)', gap: 16, marginBottom: 20 }}>
           <div>
             <label style={labelStyle}>Equipment</label>
             <select className="input-field" style={{ width: '100%', padding: '11px 13px', fontSize: 14 }}
@@ -172,7 +174,7 @@ export default function Workout() {
 
           {/* Notes */}
           {(workout.progressionTip || workout.nutritionNote) && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 14 }}>
               {workout.progressionTip && (
                 <div style={{ padding: '14px 18px', borderRadius: 12, background: 'rgba(255,107,43,0.06)', border: '1px solid rgba(255,107,43,0.2)' }}>
                   <div style={{ fontSize: 11, color: '#FF6B2B', fontWeight: 700, marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Progression</div>

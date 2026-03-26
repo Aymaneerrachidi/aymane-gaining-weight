@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { generateMealPlan } from '../services/openai'
 import { Utensils, RefreshCw, ChevronDown, ChevronUp, Plus, AlertCircle } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 const MEAL_COLORS = { Breakfast: '#FBBF24', Lunch: '#34D399', Snack: '#00D9FF', Dinner: '#FF6B2B' }
 const MEAL_BORDER = { Breakfast: 'meal-breakfast', Lunch: 'meal-lunch', Snack: 'meal-snack', Dinner: 'meal-dinner' }
@@ -13,6 +14,7 @@ export default function MealPlanner() {
   const [error, setError] = useState('')
   const [expanded, setExpanded] = useState({})
   const [opts, setOpts] = useState({ calories: profile.targetCalories, budget: profile.budget, restrictions: '' })
+  const isMobile = useIsMobile()
 
   const generate = async () => {
     if (!profile.openaiKey) { setError('Add your OpenAI API key in Settings first.'); return }
@@ -26,12 +28,12 @@ export default function MealPlanner() {
   }
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 900, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 900, margin: '0 auto' }}>
       <PageHeader icon={<Utensils size={22} color="#FF6B2B" />} title="MEAL PLANNER" subtitle="AI-generated daily meal plan using local Moroccan foods" />
 
       {/* Options */}
       <div className="card" style={{ padding: 24, marginBottom: 20 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 2fr', gap: 16, alignItems: 'end' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 2fr', gap: 16, alignItems: 'end' }}>
           <div>
             <label style={labelStyle}>Calories (kcal)</label>
             <input className="input-field" style={inputStyle} type="number"
@@ -69,7 +71,7 @@ export default function MealPlanner() {
       {plan && !loading && (
         <div>
           {/* Summary */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16, marginBottom: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(3,1fr)', gap: 16, marginBottom: 20 }}>
             {[
               { label: 'Total Calories', val: `${plan.totalCalories?.toLocaleString()} kcal`, color: '#FF6B2B' },
               { label: 'Total Cost', val: `${plan.totalCost} MAD`, color: '#3DFFA0' },
@@ -96,6 +98,7 @@ export default function MealPlanner() {
 
 function MealCard({ meal, onLog, expanded, onToggle }) {
   const color = MEAL_COLORS[meal.time] || '#FF6B2B'
+  const isMobile = useIsMobile()
   return (
     <div className={`card ${MEAL_BORDER[meal.time] || ''}`} style={{ overflow: 'hidden' }}>
       <div style={{ padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 16, cursor: 'pointer' }} onClick={onToggle}>
@@ -120,7 +123,7 @@ function MealCard({ meal, onLog, expanded, onToggle }) {
 
       {expanded && (
         <div style={{ padding: '0 20px 20px', borderTop: '1px solid #1A2540', paddingTop: 16 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16 }}>
             <div>
               <h4 style={{ fontSize: 12, color: '#4A5880', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 10 }}>Ingredients</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>

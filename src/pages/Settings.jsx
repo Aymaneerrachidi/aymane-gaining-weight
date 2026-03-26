@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useApp } from '../context/AppContext'
 import { Settings as SettingsIcon, Save, Eye, EyeOff, Trash2, Check } from 'lucide-react'
+import { useIsMobile } from '../hooks/useIsMobile'
 
 export default function Settings() {
   const { profile, updateProfile } = useApp()
+  const isMobile = useIsMobile()
   const [form, setForm] = useState({ ...profile })
   const [showKey, setShowKey] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -24,7 +26,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="page-enter" style={{ padding: '28px 32px', maxWidth: 700, margin: '0 auto' }}>
+    <div className="page-enter" style={{ padding: isMobile ? '16px' : '28px 32px', maxWidth: 700, margin: '0 auto' }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 14, marginBottom: 24 }}>
         <div style={{ width: 44, height: 44, borderRadius: 12, background: 'rgba(255,107,43,0.1)', border: '1px solid rgba(255,107,43,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
           <SettingsIcon size={22} color="#FF6B2B" />
@@ -37,7 +39,7 @@ export default function Settings() {
 
       {/* Profile */}
       <Section title="Profile">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 16 }}>
           <Field label="Name" value={form.name} onChange={v => set('name', v)} />
           <Field label="Age" value={form.age} onChange={v => set('age', +v)} type="number" />
           <Field label="Height (cm)" value={form.height} onChange={v => set('height', +v)} type="number" />
@@ -89,14 +91,14 @@ export default function Settings() {
       </Section>
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: 12, justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: 12, justifyContent: 'space-between' }}>
         <button className="btn-primary"
-          style={{ padding: '13px 32px', fontSize: 14, display: 'flex', alignItems: 'center', gap: 8 }}
+          style={{ padding: '13px 32px', fontSize: 14, display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'center' }}
           onClick={handleSave}>
           {saved ? <><Check size={16} /> Saved!</> : <><Save size={16} /> Save Changes</>}
         </button>
         <button
-          style={{ padding: '13px 20px', borderRadius: 10, background: 'none', border: '1px solid rgba(255,59,92,0.3)', color: '#FF3B5C', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'background 0.2s' }}
+          style={{ padding: '13px 20px', borderRadius: 10, background: 'none', border: '1px solid rgba(255,59,92,0.3)', color: '#FF3B5C', fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, transition: 'background 0.2s', justifyContent: 'center' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,59,92,0.08)'}
           onMouseLeave={e => e.currentTarget.style.background = 'none'}
           onClick={handleReset}>
